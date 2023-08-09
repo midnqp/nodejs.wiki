@@ -1,3 +1,7 @@
+
+<p align=center ><img height=700 src="https://github.com/midnqp/learning-to-code-in-nodejs/assets/50658760/1aad2224-6f66-4cc0-b533-91463ed2726e"></p>
+
+
 The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an [event loop](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/) as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
 
 ##### Phases
