@@ -1,5 +1,6 @@
 The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an [event loop](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/) as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
 
+##### Phases
 The 6 phases of the event loop are as follows.
 ```
    ┌───────────────────────────┐  this phase executes callbacks scheduled by setTimeout()
@@ -41,5 +42,34 @@ now = Date.now()
 setTimeout(()=>console.log('timer is done', Date.now() - now), 100)
 fs.readFile('huuuuuge file', () => {})
 // timer is done 100     (always perfectly 100ms)
+
+now = Date.now()
+setTimeout(()=>console.log('timer is done', Date.now() - now), 100)
+fs.readFile('small file', () => {
+  const startCallback = Date.now();
+  while (Date.now() - startCallback < 1000) { /* busy loop to block for 1000ms */ }
+
+})
+// timer is done 1012     (🤯 always delays more than 1000ms, 
+                          whereas it was supposed to delay for 100ms 🤯)
 ```
-The second setTimeout() executes the callback in the correct delay of 100ms because in order to prevent starving the event loop, libuv has a hard maximum time before it stops polling for more events. Since the file read is taking beyond 100ms, event loop moves on to the next phases/iterations and runs the callback for the setTimeout().
+The second setTimeout() executes the callback in the correct delay of 100ms because in order to prevent starving the event loop, libuv has a hard maximum time before it stops polling for more events. Since the file read is taking beyond 100ms, event loop moves on to the next phases/iterations and runs the callback for the setTimeout(). This is evidence that, the event loop **pauses/waits/sleeps** in the "poll" phase to see whether anything happens; if nothing happens in 100ms (varies by platform) it needs to move on to the next phase.
+
+The third piece of code is evidence that I/O callbacks are executed in the "poll" phase synchronously. This is also evidence that the "poll" phase is responsible for delaying timers, because it has to execute callbacks which can take any arbitrary amount of time.
+
+###### Pending callbacks
+This phase executes callbacks for some system operations such as types of TCP errors. For example if a TCP socket receives ECONNREFUSED when attempting to connect, some *nix systems want to wait to report the error. This will be queued to execute in the pending callbacks phase.
+
+###### Poll
+The poll phase has two main functions:
+- Calculating how long it should block and poll for I/O, then
+- Processing events in the poll queue.
+
+When the event loop enters the poll phase and there are no timers scheduled, one of two things will happen:
+
+- If the poll queue is not empty, the event loop will iterate through its queue of callbacks executing them synchronously until either the queue has been exhausted, or the system-dependent hard limit is reached.
+- If the poll queue is empty, one of two more things will happen:
+  - If scripts have been scheduled by setImmediate(), the event loop will end the poll phase and continue to the check phase to execute those scheduled scripts.
+  - If scripts have not been scheduled by setImmediate(), the event loop will wait for callbacks to be added to the queue, then execute them immediately.
+
+Once the poll queue is empty the event loop will check for timers whose time thresholds have been reached. If one or more timers are ready, the event loop will wrap back to the timers phase to execute those timers' callbacks.
