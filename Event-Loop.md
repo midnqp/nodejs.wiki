@@ -2,7 +2,7 @@
 <p align=center ><img height=700 src="https://github.com/midnqp/learning-to-code-in-nodejs/assets/50658760/1aad2224-6f66-4cc0-b533-91463ed2726e"></p>
 
 
-The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an [event loop](https://nodejs.org/en/docs/guides/event-loop-timers-and-nexttick/) as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
+This image is from the [source code](https://github.com/libuv/libuv/blob/2f8275009854599ec7de68dbef795e82b6b5fb30/src/unix/core.c#L414-L479) of the event loop, written in the C, from the opensource cross-platform [libuv](https://github.com/libuv/libuv) project. The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an event loop as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
 
 ##### Phases
 The 6 phases of the event loop are as follows.
@@ -36,23 +36,24 @@ Since any of these operations may schedule more operations and new events proces
 ###### Timers
 Operating system scheduling or the long running callbacks in the "poll" phase are what causes timers such as *setTimeout()* to delay beyond the specified time in milliseconds, resulting us to describe `setTimeout(() => console.log('hello world'), 1000)` as "the callback will execute after at least 1000 ms, but not guarranteed to be precisely 1000 ms, usually delays more than 1000 ms".
 
-```
+```js
 now = Date.now()
 setTimeout(()=>console.log('timer is done', Date.now() - now), 100)
 fs.readFile('small file', () => {})
 // timer is done 102     (not exactly 100ms)
-
+```
+```js
 now = Date.now()
 setTimeout(()=>console.log('timer is done', Date.now() - now), 100)
 fs.readFile('huuuuuge file', () => {})
 // timer is done 100     (always perfectly 100ms)
-
+```
+```js
 now = Date.now()
 setTimeout(()=>console.log('timer is done', Date.now() - now), 100)
 fs.readFile('small file', () => {
   const startCallback = Date.now();
   while (Date.now() - startCallback < 1000) { /* busy loop to block for 1000ms */ }
-
 })
 // timer is done 1012     (🤯 always delays more than 1000ms, 
                           whereas it was supposed to delay for 100ms 🤯)
