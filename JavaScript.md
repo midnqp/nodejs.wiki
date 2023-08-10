@@ -4,3 +4,8 @@ JavaScript is an interpreted, dynamically typed, multi-paradigm, garbage-collect
 - *Syntax* are the rules of valid format and combinations of instructions.
 - A *statement* is a group of expressions and operators that performs a specific task.
 - Statements are made up of one or more *expressions*. In ECMA and MDN docs, expressions are often coupled with operators in the same section. Clearly because most expressions are made of operators.
+- A *variable* is a container to hold a type and a value. Based on various aspects of a variable, languages are divided into the following.
+  - *Strongly typed*, meaning the compiler will not allow operations between variables.
+  - *Weakly typed*, meaning the compiler will allow and may automatically do type coercion.
+  - *Statically typed*, meaning variable types are explicitly mentioned during declaration at compile-time and will not change at runtime.
+  - *Dynamically typed*, meaning a variable can be assigned new values of different types at runtime.
