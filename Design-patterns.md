@@ -11,6 +11,8 @@ class DbConn {
     return DbConn.instance;
   }
 }
+
+const dbconn = DbConn.getInstance()
 ```
 ##### Abstract Factory
 ##### Factory Method
