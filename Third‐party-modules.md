@@ -1,0 +1,6 @@
+- Express: Overwhelmingly popular and the default approach to build a web server. 
+- Lodash: Highest downloads in all of the Node.js ecosystem
+- Sequelize: ORM abstraction over the database, to not write raw SQL and get hacked. 3nd in popularity as an ORM.
+- TypeORM, Prisma: the most popular ORM in all of the Node.js ecosystem. No other ORM has more downloads and popularity than them.
+- Pino, Winston: Cleaner, more structured logging for production environments. Quintessential!
+- Fastify: Optional. Alternative to Express. Developed by one of the creators of Node.js itself!
