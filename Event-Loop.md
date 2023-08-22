@@ -2,28 +2,28 @@
 <p align=center ><img height=700 src="https://github.com/midnqp/learning-to-code-in-nodejs/assets/50658760/1aad2224-6f66-4cc0-b533-91463ed2726e"></p>
 
 
-This image is from the [source code](https://github.com/libuv/libuv/blob/2f8275009854599ec7de68dbef795e82b6b5fb30/src/unix/core.c#L414-L479) of the event loop, written in the C, from the opensource cross-platform [libuv](https://github.com/libuv/libuv) project. The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an event loop as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
+This is the event loop. A function of 49 lines of code. This image is from the [source code](https://github.com/libuv/libuv/blob/2f8275009854599ec7de68dbef795e82b6b5fb30/src/unix/core.c#L414-L479) of the event loop, written in the C, from the opensource cross-platform [libuv](https://github.com/libuv/libuv) project. The event loop is what allows Node.js to perform non-blocking I/O operations. Node.js is similar in design to, and influenced by, systems like Ruby's [Event Machine](https://github.com/eventmachine/eventmachine) and Python's [Twisted](https://twistedmatrix.com/trac/). Node.js takes the event model a bit further. It presents an event loop as a runtime construct instead of as a library. The event loop of Node.js is single-threaded, however file I/O operations, cryptographic operations, and some network operations run in multiple threads through the thread pool.
 
 ##### Phases
 The 6 phases of the event loop are as follows.
 ```
    ┌───────────────────────────┐  this phase executes callbacks scheduled by setTimeout()
-┌─>│           timers          │  and setInterval().
+┌─>│           timers               │  and setInterval().
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐  executes I/O callbacks, which were deferred to its next 
-│  │     pending callbacks     │  loop's iteration.
+│  │     pending callbacks          │  loop's iteration.
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐
-│  │       idle, prepare       │  only used internally
+│  │       idle, prepare            │  only used internally
 │  └─────────────┬─────────────┘    
 │  ┌─────────────┴─────────────┐  retrieve new I/O events from the kernel; execute all I/O
-│  │           poll            │  related callbacks
+│  │           poll                 │  related callbacks
 │  └─────────────┬─────────────┘  
 │  ┌─────────────┴─────────────┐      
-│  │           check           │  callbacks of setImmediate()
+│  │           check                │  callbacks of setImmediate()
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐
-└──┤      close callbacks      │  callbacks for the event 'close'
+└──┤      close callbacks          │  callbacks for the event 'close'
    └───────────────────────────┘
 ```
 Between each run of the event loop, Node.js checks if it is waiting for any asynchronous I/O or timers and shuts down cleanly if there are not any.
