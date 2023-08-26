@@ -8,22 +8,22 @@ This is the event loop. A function of 49 lines of code. This image is from the [
 The 6 phases of the event loop are as follows.
 ```
    ┌───────────────────────────┐  this phase executes callbacks scheduled by setTimeout()
-┌─>│           timers               │  and setInterval().
+┌─>│           timers          │  and setInterval().
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐  executes I/O callbacks, which were deferred to its next 
-│  │     pending callbacks          │  loop's iteration.
+│  │     pending callbacks     │  loop's iteration.
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐
-│  │       idle, prepare            │  only used internally
+│  │       idle, prepare       │  only used internally
 │  └─────────────┬─────────────┘    
 │  ┌─────────────┴─────────────┐  retrieve new I/O events from the kernel; execute all I/O
-│  │           poll                 │  related callbacks
+│  │           poll            │  related callbacks
 │  └─────────────┬─────────────┘  
 │  ┌─────────────┴─────────────┐      
-│  │           check                │  callbacks of setImmediate()
+│  │           check           │  callbacks of setImmediate()
 │  └─────────────┬─────────────┘
 │  ┌─────────────┴─────────────┐
-└──┤      close callbacks          │  callbacks for the event 'close'
+└──┤      close callbacks      │  callbacks for the event 'close'
    └───────────────────────────┘
 ```
 Between each run of the event loop, Node.js checks if it is waiting for any asynchronous I/O or timers and shuts down cleanly if there are not any.
@@ -56,7 +56,7 @@ fs.readFile('small file', () => {
   while (Date.now() - startCallback < 1000) { /* busy loop to block for 1000ms */ }
 })
 // timer is done 1012     (🤯 always delays more than 1000ms, 
-                          whereas it was supposed to delay for 100ms 🤯)
+//                         whereas it was supposed to delay for 100ms 🤯)
 ```
 The second setTimeout() executes the callback in the correct delay of 100ms because in order to prevent starving the event loop, libuv has a hard maximum time before it stops polling for more events. Since the file read is taking beyond 100ms, event loop moves on to the next phases/iterations and runs the callback for the setTimeout(). This is evidence that, the event loop **pauses/waits/sleeps** in the "poll" phase to see whether anything happens; if nothing happens in 100ms (varies by platform) it needs to move on to the next phase.
 
